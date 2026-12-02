@@ -1,9 +1,8 @@
 #!/bin/bash
 
-#this is less of a script and more of a collection of the commands I used to do RNA-Seq
-#I did intend for this to be a script but because I didn't have room on the cluster
-#I ran things locally. May or may not have been a good idea. Anyway since I ran things locally I gave my computer plenty of time
-#to cool down between commands (especially alignment) hence why I didn't run this as a script.
+#For the Nvec200 data, I ran these commands locally, not as a script, which may or may not have
+#been a bad idea, since I ran out of room on the cluster. I cleared up some space later though
+#and ran the below version of the script for the jaNemVect alignment.
 
 hisat-3n-build --base-change A,G jaNemVect1.1.fna NemVect_target
     
