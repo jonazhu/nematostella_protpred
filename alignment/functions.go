@@ -180,13 +180,14 @@ func max3(a, b, c int) int {
 Returns the maximum of 3 integers in a slice; needed for parsing scores.
 */
 func GetMaxScore(scores []int) int {
-	if scores[1] > scores[0] {
-		return scores[1]
+	tmp := scores[0]
+	if scores[1] > tmp {
+		tmp = scores[1]
 	}
-	if scores[2] > scores[0] {
-		return scores[2]
+	if scores[2] > tmp {
+		tmp = scores[2]
 	}
-	return scores[0]
+	return tmp
 }
 
 /*
