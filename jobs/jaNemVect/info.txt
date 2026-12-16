@@ -1,0 +1,14 @@
+A small text file on my notes for coordinating who's doing what.
+
+All Nvec200 candidates: me
+
+jaNemVect candidates:
+- GLW1: Greta
+- GLW2: me
+- GLW3:
+- GLW4:
+- GLW5:
+- GLW6: Adhi
+- GLW7:
+- GLW8: Seyde
+- GLW9: Seyde
