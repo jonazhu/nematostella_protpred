@@ -1,0 +1,185 @@
+---
+title: "AlphaFold Nvec200 EDA"
+author: "Jonathan Zhu"
+date: "2026-12-17"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+library(dplyr)
+library(ggplot2)
+library(forcats)
+```
+
+Here I'm going to try my best to look through the combined results for AlphaFold/Domain prediction/RNA-Seq data on the Nvec200 candidate proteins we isolated.
+
+```{r}
+af_data <- read.csv("Nvec200_combine_results.csv")
+```
+
+First, how do PTM and iPTM vary across candidates? I've done this for some individual GLWamides, but now I want to check how the mean PTM/iPTM vary across the GLWas.
+
+```{r}
+ggplot(data = af_data, aes(x = iptm_mean)) +
+  geom_histogram() +
+  labs(x = "Mean iPTM",
+       title = "Mean iPTM for candidate proteins bound to GLWamides")
+
+ggplot(data = af_data, aes(x = ptm_mean)) +
+  geom_histogram() +
+  labs(x = "Mean iTM",
+       title = "Mean PTM for candidate proteins bound to GLWamides")
+```
+
+This seems to be a similar frequency to the iPTMs/PTMs that show up with individual GLWamides, but we can also show this fairly easily with overlapping density plots. While the plotting itself is fairly straightforward, we do also need to transform the dataset to ensure that we have a single column "GLWamide" and stack everything. This could be a bit tricky. Please standby.
+
+```{r}
+af_glw1 <- af_data %>% select(colnames(af_data)[3:22])
+af_glw2 <- af_data %>% select(colnames(af_data)[23:42])
+af_glw3 <- af_data %>% select(colnames(af_data)[43:62])
+af_glw4 <- af_data %>% select(colnames(af_data)[63:82])
+af_glw5 <- af_data %>% select(colnames(af_data)[83:102])
+af_glw6 <- af_data %>% select(colnames(af_data)[103:122])
+af_glw7 <- af_data %>% select(colnames(af_data)[123:142])
+af_glw8 <- af_data %>% select(colnames(af_data)[143:162])
+af_glw9 <- af_data %>% select(colnames(af_data)[163:182])
+
+global_names <- c("names", "desc", "N1_RNA_count", "N2_RNA_count", "N3_RNA_count", "mean_rna_count", "stdev_rna_count", "global_topology", "local_topology_sequence", "binds_to_outside", "iptm", "ptm", "ranking_score", "fraction_disordered", "has_clash", "chain_iptm_1", "chain_iptm_2", "chain_ptm_1", "chain_ptm_2", "chain_pair_iptm_1a", "chain_pair_iptm_1b", "chain_pair_iptm_2a", "chain_pair_iptm_2b", "chain_pair_pae_1a", "chain_pair_pae_1b", "chain_pair_pae_2a", "chain_pair_pae_2b", "site_pos", "est_ranges", "est_bindingseqs")
+
+#add columns that remain the same, as well as binding boolean
+af_glw1 <- bind_cols(af_data %>% select(c("names", "desc", "N1_RNA_count", "N2_RNA_count", "N3_RNA_count", "mean_rna_count", "stdev_rna_count", "global_topology", "local_topology_sequence", "glw1_binds_to_outside")), af_glw1)
+colnames(af_glw1) <- global_names
+
+af_glw2 <- bind_cols(af_data %>% select(c("names", "desc", "N1_RNA_count", "N2_RNA_count", "N3_RNA_count", "mean_rna_count", "stdev_rna_count", "global_topology", "local_topology_sequence", "glw2_binds_to_outside")), af_glw2)
+colnames(af_glw2) <- global_names
+
+af_glw3 <- bind_cols(af_data %>% select(c("names", "desc", "N1_RNA_count", "N2_RNA_count", "N3_RNA_count", "mean_rna_count", "stdev_rna_count", "global_topology", "local_topology_sequence", "glw3_binds_to_outside")), af_glw3)
+colnames(af_glw3) <- global_names
+
+af_glw4 <- bind_cols(af_data %>% select(c("names", "desc", "N1_RNA_count", "N2_RNA_count", "N3_RNA_count", "mean_rna_count", "stdev_rna_count", "global_topology", "local_topology_sequence", "glw4_binds_to_outside")), af_glw4)
+colnames(af_glw4) <- global_names
+
+af_glw5 <- bind_cols(af_data %>% select(c("names", "desc", "N1_RNA_count", "N2_RNA_count", "N3_RNA_count", "mean_rna_count", "stdev_rna_count", "global_topology", "local_topology_sequence", "glw5_binds_to_outside")), af_glw5)
+colnames(af_glw5) <- global_names
+
+af_glw6 <- bind_cols(af_data %>% select(c("names", "desc", "N1_RNA_count", "N2_RNA_count", "N3_RNA_count", "mean_rna_count", "stdev_rna_count", "global_topology", "local_topology_sequence", "glw6_binds_to_outside")), af_glw6)
+colnames(af_glw6) <- global_names
+
+af_glw7 <- bind_cols(af_data %>% select(c("names", "desc", "N1_RNA_count", "N2_RNA_count", "N3_RNA_count", "mean_rna_count", "stdev_rna_count", "global_topology", "local_topology_sequence", "glw7_binds_to_outside")), af_glw7)
+colnames(af_glw7) <- global_names
+
+af_glw8 <- bind_cols(af_data %>% select(c("names", "desc", "N1_RNA_count", "N2_RNA_count", "N3_RNA_count", "mean_rna_count", "stdev_rna_count", "global_topology", "local_topology_sequence", "glw8_binds_to_outside")), af_glw8)
+colnames(af_glw8) <- global_names
+
+af_glw9 <- bind_cols(af_data %>% select(c("names", "desc", "N1_RNA_count", "N2_RNA_count", "N3_RNA_count", "mean_rna_count", "stdev_rna_count", "global_topology", "local_topology_sequence", "glw9_binds_to_outside")), af_glw9)
+colnames(af_glw9) <- global_names
+
+af_data_by_glw <- bind_rows(list(af_glw1, af_glw2, af_glw3, af_glw4, af_glw5, af_glw6, af_glw7, af_glw8, af_glw9), .id="glw")
+
+write.csv(af_data_by_glw, file="Nvec200_results_by_GLW.csv")
+```
+
+After all that, we can make some pretty neat plots to separate things by GLW.
+
+```{r}
+ggplot(data = af_data_by_glw, aes(x = iptm, color = glw)) +
+  geom_density() +
+  labs(x = "iPTM",
+       title = "iPTM density across GLWamides")
+
+ggplot(data = af_data_by_glw, aes(x = ptm, color = glw)) +
+  geom_density() +
+  labs(x = "PTM",
+       title = "PTM density across GLWamides")
+```
+
+What is the correlation between RNA count and predicted binding affinity? This can be done with a simple scatterplot.
+
+```{r}
+ggplot(data = af_data_by_glw, aes(y = mean_rna_count, x = iptm, color = glw)) +
+  geom_jitter() +
+  labs(x = "iPTM",
+       y = "Mean RNA read count",
+       title = "iPTM vs mean RNA read count")
+
+cor.test(af_data_by_glw$mean_rna_count, af_data_by_glw$iptm, method = "spearman")
+```
+
+Spearman's correlation test shows there is evidence that this correlation is not equal to 0, but the correlation is still quite small (0.264). That being said, there is one point for GLWamide 1 that has high iPTM and high read count, which is nv2t012744002. However, the GLWamide is not predicted to bind to the outside, which is evidence against using it as a candidate.
+
+Next, I want to ask how much iPTM and PTM vary within candidates. This can be done similarly to looking at the mean, except instead we now look at the standard deviation. If we assume a uniform distribution of these (not entirely accurate), the standard deviation is $\sqrt{\frac{1}{12}}$, or 0.28867513459481287.
+
+```{r}
+ggplot(data = af_data, aes(x = iptm_stdev)) +
+  geom_histogram() +
+  geom_vline(xintercept = 0.28867513459481287, color = "red") +
+  labs(x = "iPTM standard deviation",
+       title = "iPTM SD for candidate proteins bound to GLWamides")
+
+ggplot(data = af_data, aes(x = ptm_stdev)) +
+  geom_histogram() +
+  geom_vline(xintercept = 0.28867513459481287, color = "red") +
+  labs(x = "PTM standard deviation",
+       title = "PTM SD for candidate proteins bound to GLWamides")
+```
+
+The cases where PTM varies widely are interesting, because PTM is typically dominated by the larger protein, which remains constant (the GLWamide has small changes, between 1-4 amino acids).
+
+```{r}
+af_data_sorted <- af_data[order(af_data$ptm_stdev, decreasing = TRUE),]
+```
+
+Here, nv2t010293001, nv2t019080003 and nv2t002628001 have PTM standard deviations above 0.1, with ranges between 0.35-0.4. These proteins are all incredibly short and the first and last are predicted proteins.
+
+-   nv2t010293001 is a small protein of 81 amino acids, so the variations in its folding with regards to the GLWamide, which is 10% of its length, can make some sense. It also is described as a "potential" cation channel, which makes sense as to why predictions are low quality across the board.
+-   nv2t019080003 is listed as a G-protein coupled receptor. However, it's not very long of a protein (81 residues), and it certainly doesn't fold like a GPCR.
+-   nv2t002628001 has some high PTMs but not high iPTMs to warrant its pursuit as a potential candidate for binding. It's listed as a "Probable glycoprotein hormone G-protein coupled receptor", which makes sense as to the sequence being of low quality.
+
+What should be of even greater interest is the standard deviations of iPTM, which I'll look at visually.
+
+```{r}
+af_data_sorted <- af_data[order(af_data$iptm_stdev, decreasing = TRUE),]
+```
+
+Some iPTMs range between 0.3 (bad prediction) and 0.8 (very good prediction) for the same protein. A few cases of interest are nv2t019392001, nv2t023280002, and nv2t012744002.
+
+-   nv2t019392001: GLW7 has the highest iPTM (0.86), while GLW2 has the lowest iPTM (0.32). Considering there is only a one AA difference between GLW7 and GLW2 (AGPPGLW vs QAGPPGLW), this is indicative of high sensitivity for AlphaFold. PTM remains relatively close (0.78 vs 0.75), indicating that the protein complex as a whole is not only confident across runs but also consistently folded. Believe it or not, this is a sperm related ion channel (cation channel sperm associated auxiliary subunit gamma). 
+-   nv2t023280002: G-protein coupled receptor GRL101. A 147-long protein that doesn't fold like a typical GPCR, but it shows a lot of sensitivity to GLW9 (0.71 iPTM, all others around 0.2). Still, low PTMs can bring down the validity of these predictions. 
+-   nv2t012744002: transient receptor potential cation channel subfamily M member 2. GLWs 6 and 9 don't have good predicted binding (around 0.46), but GLWs 1 and 4 do (around 0.75-0.85).
+
+We can also see how iPTM and PTM standard deviation correlate:
+
+```{r}
+ggplot(data = af_data, aes(x = iptm_stdev, y = ptm_stdev)) +
+  geom_jitter() +
+  labs(x = "iPTM Standard Deviation",
+       y = "PTM Standard Deviation",
+       title = "iPTM vs PTM standard deviations")
+
+cor.test(af_data$iptm_stdev, af_data$ptm_stdev, method = "spearman")
+```
+
+Another thing we can try to do is to plot all of the proteins and do a boxplot of their standard deviations; this would be a very crowded plot, but I'll give it a shot.
+
+```{r}
+#factorize the names
+af_data_by_glw <- af_data_by_glw %>% mutate(names = factor(names, levels = af_data[order(af_data$iptm_mean, decreasing = TRUE),]$names))
+
+ggplot(data = af_data_by_glw, aes(y = names, x = iptm, color = global_topology)) +
+  geom_boxplot() +
+  labs(x = "iPTM",
+       y = "Protein ID",
+       title = "iPTM boxplots per protein")
+```
+
+the above plot used to look horrible until I releveled the factors. Now it looks at least somewhat palatable. We can also colorize these by different columns, like whether or not the GLWamide is predicted to bind to the outside.
+
+```{r}
+ggplot(data = af_data_by_glw, aes(y = names, x = iptm, color = binds_to_outside)) +
+  geom_boxplot() +
+  labs(x = "iPTM",
+       y = "Protein ID",
+       title = "iPTM boxplots per protein")
+```
+
+This tells us that the high iPTM proteins are dominated by ones where GLWamides are predicted bind to the outside. It also indirectly tells us that no protein has GLWamides predicted to bind to the inside and the outside. Furthermore, a lot of the proteins that have high iPTM standard deviation are ones where binding is predicted for not the outside (this is not equal to saying it binds the inside). 
